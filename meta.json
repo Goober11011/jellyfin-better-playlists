@@ -1,0 +1,14 @@
+{
+  "category": "General",
+  "guid": "d4f3a8c1-7b2e-4c59-8a16-5e9b1c0d3f72",
+  "name": "Better Playlists",
+  "description": "Share playlists from the playlist page and get warned about duplicate songs.",
+  "overview": "Better playlists",
+  "owner": "you",
+  "targetAbi": "12.0.0.0",
+  "timestamp": "2026-12-01T00:00:00Z",
+  "version": "1.0.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "assemblies": ["Jellyfin.Plugin.BetterPlaylists.dll"]
+}
