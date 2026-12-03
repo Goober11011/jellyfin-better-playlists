@@ -273,10 +273,15 @@
         save(plain().concat([{ UserId: uSel.value, CanEdit: pSel.value === 'edit' }]));
       }, true));
     }
+    function loadUsers() {
+      function conv(r) { return (r || []).map(function (u) { return { id: u.Id, name: u.Name }; }); }
+      /* /Users is admin-only; fall back to the public user list for everyone else */
+      return get('Users').then(conv, function () { return get('Users/Public').then(conv); });
+    }
     function load() {
       return Promise.all([
         get('Playlists/' + pid),
-        users.length ? Promise.resolve(users) : get('BetterPlaylists/Users')
+        users.length ? Promise.resolve(users) : loadUsers()
       ]).then(function (r) {
         shares = (r[0].Shares || []).map(function (s) { return { UserId: s.UserId, CanEdit: !!s.CanEdit }; });
         users = r[1];

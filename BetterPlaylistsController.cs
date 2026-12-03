@@ -1,4 +1,3 @@
-using MediaBrowser.Controller.Library;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,13 +7,6 @@ namespace Jellyfin.Plugin.BetterPlaylists;
 [Route("BetterPlaylists")]
 public class BetterPlaylistsController : ControllerBase
 {
-    private readonly IUserManager _users;
-
-    public BetterPlaylistsController(IUserManager users)
-    {
-        _users = users;
-    }
-
     /// <summary>The browser script injected into the web client.</summary>
     [HttpGet("client.js")]
     [AllowAnonymous]
@@ -41,16 +33,4 @@ public class BetterPlaylistsController : ControllerBase
     [HttpGet("Noop")]
     [AllowAnonymous]
     public ActionResult Noop() => NoContent();
-
-    /// <summary>Usernames for the share dialog (any signed-in user).</summary>
-    [HttpGet("Users")]
-    [Authorize]
-    public ActionResult UsersList()
-    {
-        var list = _users.Users
-            .Select(u => new { id = u.Id, name = u.Username })
-            .OrderBy(x => x.name)
-            .ToList();
-        return Ok(list);
-    }
 }
