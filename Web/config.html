@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Better Playlists</title></head>
+<body>
+<div id="BetterPlaylistsPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-button">
+  <div data-role="content">
+    <div class="content-primary">
+      <h2>Better Playlists</h2>
+      <p class="fieldDescription">Checks that the playlist Share button and duplicate warning are installed correctly.</p>
+      <ul id="bpChecks" style="list-style:none;padding:0;line-height:1.8"></ul>
+      <p id="bpAdvice" style="font-weight:bold"></p>
+      <button is="emby-button" class="raised" id="bpRefresh"><span>Re-run checks</span></button>
+      <button is="emby-button" class="raised" id="bpRegister"><span>Retry registration</span></button>
+      <button is="emby-button" class="raised button-submit" id="bpLoad"><span>Load features now (this tab only)</span></button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var page = document.querySelector('#BetterPlaylistsPage');
+      var $ = function (s) { return page.querySelector(s); };
+      var api = function () { return window.ApiClient; };
+
+      function row(ok, text) {
+        var li = document.createElement('li');
+        li.textContent = (ok === null ? '– ' : ok ? '✅ ' : '❌ ') + text;
+        $('#bpChecks').appendChild(li);
+      }
+
+      function run(statusPromise) {
+        $('#bpChecks').innerHTML = '';
+        $('#bpAdvice').textContent = '';
+        var s;
+        (statusPromise || api().ajax({ type: 'GET', url: api().getUrl('BetterPlaylists/Status'), dataType: 'json' }))
+          .then(function (st) {
+            s = st;
+            row(true, 'Plugin is running (version ' + st.version + ')');
+            row(st.ftFound, 'File Transformation plugin found');
+            row(st.registered, 'Registered with File Transformation' +
+              (st.attempts ? ' (attempts: ' + st.attempts + ')' : '') +
+              (st.lastError ? ' - ' + st.lastError : ''));
+            row(st.transformCalls > 0, 'Server has served the web page through our hook ' + st.transformCalls + ' time(s)' +
+              (st.lastTransformUtc ? ' (last: ' + st.lastTransformUtc + ')' : ''));
+            if (st.transformCalls > 0) { row(st.lastInjected, 'Script tag was added to the page' + (st.lastHadBody ? '' : ' (no </body> found in page)')); }
+            return fetch(api().getUrl('BetterPlaylists/client.js'), { cache: 'no-store' })
+              .then(function (r) { row(r.ok, 'Script file is reachable (HTTP ' + r.status + ')'); }, function () { row(false, 'Script file is reachable'); });
+          })
+          .then(function () {
+            return fetch(location.href.split('#')[0], { cache: 'no-store' })
+              .then(function (r) { return r.text(); })
+              .then(function (t) { row(t.indexOf('BetterPlaylists/client.js') >= 0, 'The page this browser receives contains the script tag'); },
+                function () { row(null, 'Could not re-fetch the page to check for the script tag'); });
+          })
+          .then(function () {
+            var loaded = !!window.__betterPlaylistsLoaded;
+            row(loaded, 'Script is running in this browser tab');
+            var adv = '';
+            if (!s.ftFound) { adv = 'Install and enable the File Transformation plugin, then restart Jellyfin.'; }
+            else if (!s.registered) { adv = 'Press "Retry registration". If it still fails, check the error above and the Jellyfin log.'; }
+            else if (s.transformCalls === 0) { adv = 'Registered, but no page has gone through the hook yet. Hard-refresh the browser (Ctrl+Shift+R). If it stays at 0, the hook is not matching index.html.'; }
+            else if (!loaded) { adv = 'The server is injecting the script, but this tab has not picked it up. Hard-refresh (Ctrl+Shift+R) and re-run the checks.'; }
+            else { adv = 'Everything looks good. Open a playlist: you should see a Share button, and adding songs already in a playlist will ask about duplicates.'; }
+            $('#bpAdvice').textContent = adv;
+          })
+          .catch(function (e) {
+            row(false, 'Could not reach the plugin (' + (e && e.status ? 'HTTP ' + e.status : e) + ')');
+          });
+      }
+
+      function init() { run(); }
+      page.addEventListener('pageshow', init);
+      $('#bpRefresh').addEventListener('click', function () { run(); });
+      $('#bpRegister').addEventListener('click', function () {
+        run(api().ajax({ type: 'POST', url: api().getUrl('BetterPlaylists/Register'), dataType: 'json' }));
+      });
+      $('#bpLoad').addEventListener('click', function () {
+        if (window.__betterPlaylistsLoaded) { run(); return; }
+        var sc = document.createElement('script');
+        sc.src = api().getUrl('BetterPlaylists/client.js');
+        sc.onload = function () { setTimeout(function () { run(); }, 300); };
+        document.head.appendChild(sc);
+      });
+    })();
+  </script>
+</div>
+</body>
+</html>

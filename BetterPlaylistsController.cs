@@ -7,7 +7,6 @@ namespace Jellyfin.Plugin.BetterPlaylists;
 [Route("BetterPlaylists")]
 public class BetterPlaylistsController : ControllerBase
 {
-    /// <summary>The browser script injected into the web client.</summary>
     [HttpGet("client.js")]
     [AllowAnonymous]
     public ActionResult ClientScript()
@@ -29,8 +28,30 @@ public class BetterPlaylistsController : ControllerBase
         return File(stream, "application/javascript");
     }
 
-    /// <summary>Harmless request used when the user cancels an add.</summary>
     [HttpGet("Noop")]
     [AllowAnonymous]
     public ActionResult Noop() => NoContent();
+
+    [HttpGet("Status")]
+    [Authorize]
+    public ActionResult Status() => Ok(new
+    {
+        version = typeof(Plugin).Assembly.GetName().Version?.ToString(),
+        ftFound = Diagnostics.FtFound,
+        registered = Diagnostics.Registered,
+        attempts = Diagnostics.Attempts,
+        lastError = Diagnostics.LastError,
+        transformCalls = Diagnostics.TransformCalls,
+        lastTransformUtc = Diagnostics.LastTransformUtc,
+        lastHadBody = Diagnostics.LastHadBody,
+        lastInjected = Diagnostics.LastInjected
+    });
+
+    [HttpPost("Register")]
+    [Authorize]
+    public ActionResult Register()
+    {
+        Registration.TryRegister(Diagnostics.Logger);
+        return Status();
+    }
 }
