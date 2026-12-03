@@ -4,15 +4,15 @@
     "name": "Better Playlists",
     "description": "Share playlists from the playlist page and get warned about duplicate songs.",
     "overview": "Adds a Share button to playlist pages and a duplicate-song warning when adding to playlists. Requires the File Transformation plugin.",
-    "owner": "YOUR_GITHUB_USERNAME",
+    "owner": "Goober11011",
     "category": "General",
     "versions": [
       {
         "version": "1.0.0.0",
         "changelog": "Initial release.",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/YOUR_GITHUB_USERNAME/jellyfin-plugin-better-playlists/releases/download/v1.0.0.0/better-playlists_1.0.0.0.zip",
-        "checksum": "PASTE_MD5_HERE",
+        "sourceUrl": "https://github.com/Goober11011/jellyfin-better-playlists/releases/download/v1.0.0.0/better-playlists_1.0.0.0.zip",
+        "checksum": "8fbe0d24bc2e94d45c7d57a585da9b50",
         "timestamp": "2026-12-01T00:00:00Z"
       }
     ]
